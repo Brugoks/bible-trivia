@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Bible Trivia - Adaptive Study</title>
+  <style>
+    :root {
+      --bg: #f7f4ee;
+      --panel: #fffdfa;
+      --ink: #2b2a26;
+      --soft: #6f6a5f;
+      --line: #dbd2c3;
+      --accent: #2f6f55;
+      --accent-2: #1f4e8c;
+      --good: #1f8b4c;
+      --bad: #ad3131;
+      --warn: #8c691f;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 10% 0%, #fff2d6 0%, transparent 32%),
+        radial-gradient(circle at 90% 100%, #e8f3ff 0%, transparent 35%),
+        var(--bg);
+      color: var(--ink);
+      font-family: "Palatino Linotype", "Book Antiqua", Palatino, serif;
+      padding:
+        max(12px, env(safe-area-inset-top))
+        max(12px, env(safe-area-inset-right))
+        max(12px, env(safe-area-inset-bottom))
+        max(12px, env(safe-area-inset-left));
+    }
+
+    .wrap {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    h1, h2, h3 {
+      margin: 0 0 10px;
+      font-family: Georgia, "Times New Roman", serif;
+      letter-spacing: 0.01em;
+    }
+
+    h1 { font-size: clamp(1.5rem, 3vw, 2rem); }
+    h2 { font-size: 1.15rem; }
+    h3 { font-size: 1rem; }
+
+    .muted { color: var(--soft); font-size: 0.92rem; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 760px) {
+      .grid { grid-template-columns: 1fr; }
+      body { padding: 12px; }
+    }
+
+    label {
+      font-size: 0.9rem;
+      color: var(--soft);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      font: inherit;
+      font-size: 16px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    button {
+      border: 1px solid #1f5d45;
+      border-radius: 10px;
+      padding: 10px 14px;
+      min-height: 44px;
+      background: linear-gradient(180deg, #3c8a6a, #2f6f55);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    button.secondary {
+      background: linear-gradient(180deg, #315b99, #1f4e8c);
+      border-color: #173e70;
+    }
+
+    button.ghost {
+      background: #fff;
+      border-color: var(--line);
+      color: var(--ink);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 0.84rem;
+      background: #fff;
+      color: var(--soft);
+    }
+
+    .kpis {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    #questionText {
+      font-size: 1.12rem;
+      line-height: 1.5;
+      margin: 8px 0 12px;
+    }
+
+    .options {
+      display: grid;
+      gap: 8px;
+    }
+
+    .option {
+      text-align: left;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      font-weight: 500;
+      border-radius: 10px;
+      padding: 12px;
+      min-height: 48px;
+      line-height: 1.35;
+    }
+
+    .option:hover:not(:disabled) {
+      border-color: var(--accent-2);
+      box-shadow: inset 0 0 0 1px var(--accent-2);
+    }
+
+    .option.correct {
+      border-color: var(--good);
+      box-shadow: inset 0 0 0 1px var(--good);
+      background: #f3fff8;
+    }
+
+    .option.wrong {
+      border-color: var(--bad);
+      box-shadow: inset 0 0 0 1px var(--bad);
+      background: #fff6f6;
+    }
+
+    .feedback {
+      margin-top: 10px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      background: #fffcf7;
+      display: none;
+      gap: 8px;
+    }
+
+    .feedback.show { display: grid; }
+
+    .good { color: var(--good); }
+    .bad { color: var(--bad); }
+    .warn { color: var(--warn); }
+
+    .list {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .list li { margin-bottom: 3px; }
+
+    .hidden { display: none; }
+
+    .loader {
+      width: 22px;
+      height: 22px;
+      border: 3px solid #d8e7df;
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 560px) {
+      .wrap { gap: 10px; }
+      .card { padding: 12px; border-radius: 12px; }
+      h1 { font-size: 1.3rem; }
+      #questionText { font-size: 1.02rem; line-height: 1.45; }
+      .kpis, .row { gap: 6px; }
+      .pill { font-size: 0.78rem; padding: 5px 8px; }
+      .feedback { padding: 10px; }
+      .row button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="card">
+      <h1>Bible Trivia Adaptive Study</h1>
+      <p class="muted">Fully free hybrid mode: dynamic local question generation with adaptive scaffolding, pastoral/devotional tone, and ESV-framed references.</p>
+
+      <div class="grid">
+        <div>
+          <label for="bookSelect">Bible Book (Protestant 66)</label>
+          <select id="bookSelect"></select>
+        </div>
+        <div>
+          <label for="startLevel">Starting Level</label>
+          <select id="startLevel">
+            <option value="beginner">Beginner</option>
+            <option value="intermediate">Intermediate</option>
+            <option value="advanced">Advanced</option>
+          </select>
+        </div>
+        <div>
+          <label for="schemaMode">Schema Mode</label>
+          <select id="schemaMode">
+            <option value="mixed">Mixed (All Models)</option>
+            <option value="build">Build the Book</option>
+            <option value="arc">Narrative Arc</option>
+            <option value="theme">Doctrine/Theme Map</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:10px;">
+        <button id="startSession">Start 10-Question Session</button>
+        <button class="secondary" id="clearProgress" type="button">Clear Session Data</button>
+      </div>
+      <p class="muted" id="setupStatus">Ready.</p>
+    </section>
+
+    <section class="card hidden" id="quizCard">
+      <div class="kpis">
+        <span class="pill">Question <strong id="qNum">0</strong>/10</span>
+        <span class="pill">Adaptive Level: <strong id="adaptiveLevel">Beginner</strong></span>
+        <span class="pill">Book: <strong id="bookTag">Genesis</strong></span>
+        <span class="pill">Score: <strong id="scoreTag">0</strong></span>
+      </div>
+
+      <div class="row">
+        <span class="pill" id="typeTag">Type</span>
+        <span class="pill" id="schemaTag">Schema</span>
+        <span class="pill" id="citationTag">ESV Reference</span>
+      </div>
+
+      <p id="questionText"></p>
+      <div class="options" id="optionsBox"></div>
+
+      <div class="feedback" id="feedbackBox">
+        <div id="answerVerdict"></div>
+        <div><strong>Explanation:</strong> <span id="explainText"></span></div>
+        <div><strong>Reformed Consensus:</strong> <span id="reformedText"></span></div>
+        <div><strong>Devotional Reflection:</strong> <span id="devotionalText"></span></div>
+        <div><strong>Scaffold:</strong> <span id="scaffoldLine"></span></div>
+        <div class="row">
+          <button id="nextQuestion" type="button">Next Question</button>
+        </div>
+      </div>
+
+      <p class="muted" id="quizStatus"></p>
+    </section>
+
+    <section class="card hidden" id="reportCard">
+      <h2>Session Summary</h2>
+      <div id="reportText"></div>
+      <h3 style="margin-top:12px;">Personalized Tips</h3>
+      <ul class="list" id="tipsList"></ul>
+      <div class="row" style="margin-top:10px;">
+        <button id="restartBtn" type="button">New Session</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const BOOKS_66 = [
+      "Genesis", "Exodus", "Leviticus", "Numbers", "Deuteronomy",
+      "Joshua", "Judges", "Ruth", "1 Samuel", "2 Samuel", "1 Kings", "2 Kings",
+      "1 Chronicles", "2 Chronicles", "Ezra", "Nehemiah", "Esther", "Job",
+      "Psalms", "Proverbs", "Ecclesiastes", "Song of Solomon", "Isaiah", "Jeremiah",
+      "Lamentations", "Ezekiel", "Daniel", "Hosea", "Joel", "Amos", "Obadiah",
+      "Jonah", "Micah", "Nahum", "Habakkuk", "Zephaniah", "Haggai", "Zechariah",
+      "Malachi", "Matthew", "Mark", "Luke", "John", "Acts", "Romans", "1 Corinthians",
+      "2 Corinthians", "Galatians", "Ephesians", "Philippians", "Colossians",
+      "1 Thessalonians", "2 Thessalonians", "1 Timothy", "2 Timothy", "Titus",
+      "Philemon", "Hebrews", "James", "1 Peter", "2 Peter", "1 John", "2 John",
+      "3 John", "Jude", "Revelation"
+    ];
+
+    const QUESTION_TYPES = ["fact-recall", "context-meaning", "timeline-order", "theme-cross-reference"];
+    const OT_COUNT = 39;
+
+    const GENRE_GROUPS = {
+      pentateuch: ["Genesis", "Exodus", "Leviticus", "Numbers", "Deuteronomy"],
+      historyOT: ["Joshua", "Judges", "Ruth", "1 Samuel", "2 Samuel", "1 Kings", "2 Kings", "1 Chronicles", "2 Chronicles", "Ezra", "Nehemiah", "Esther"],
+      wisdom: ["Job", "Psalms", "Proverbs", "Ecclesiastes", "Song of Solomon"],
+      majorProphets: ["Isaiah", "Jeremiah", "Lamentations", "Ezekiel", "Daniel"],
+      minorProphets: ["Hosea", "Joel", "Amos", "Obadiah", "Jonah", "Micah", "Nahum", "Habakkuk", "Zephaniah", "Haggai", "Zechariah", "Malachi"],
+      gospels: ["Matthew", "Mark", "Luke", "John"],
+      historyNT: ["Acts"],
+      pauline: ["Romans", "1 Corinthians", "2 Corinthians", "Galatians", "Ephesians", "Philippians", "Colossians", "1 Thessalonians", "2 Thessalonians", "1 Timothy", "2 Timothy", "Titus", "Philemon"],
+      generalEpistles: ["Hebrews", "James", "1 Peter", "2 Peter", "1 John", "2 John", "3 John", "Jude"],
+      apocalyptic: ["Revelation"]
+    };
+
+    const BOOK_OVERRIDES = {
+      "Genesis": { theme: "covenant beginnings and God's sovereign promises", purpose: "to ground redemptive history in creation, fall, and promise", citation: "Genesis 12:2-3", author: "Moses", authorConfidence: "high" },
+      "Exodus": { theme: "redemption, covenant, and worship", purpose: "to display God's deliverance and covenant identity for His people", citation: "Exodus 34:6-7", author: "Moses", authorConfidence: "high" },
+      "Deuteronomy": { citation: "Deuteronomy 6:4-5", author: "Moses", authorConfidence: "high" },
+      "Joshua": { citation: "Joshua 1:8", author: "Joshua (with later editorial shaping)", authorConfidence: "medium" },
+      "1 Samuel": { citation: "1 Samuel 16:7", author: "Prophetic circles (traditionally Samuel and others)", authorConfidence: "low" },
+      "2 Samuel": { citation: "2 Samuel 7:16", author: "Prophetic circles", authorConfidence: "low" },
+      "Psalms": { theme: "worship, lament, and trust in God's kingship", citation: "Psalms 23:1", author: "Multiple authors (David central)", authorConfidence: "high" },
+      "Proverbs": { citation: "Proverbs 1:7", author: "Primarily Solomon with additional sages", authorConfidence: "high" },
+      "Isaiah": { citation: "Isaiah 53:5", author: "Isaiah", authorConfidence: "medium" },
+      "Jeremiah": { citation: "Jeremiah 31:33", author: "Jeremiah", authorConfidence: "high" },
+      "Ezekiel": { citation: "Ezekiel 36:26", author: "Ezekiel", authorConfidence: "high" },
+      "Daniel": { citation: "Daniel 7:13-14", author: "Daniel", authorConfidence: "medium" },
+      "Micah": { citation: "Micah 6:8", author: "Micah", authorConfidence: "high" },
+      "Habakkuk": { citation: "Habakkuk 2:4", author: "Habakkuk", authorConfidence: "high" },
+      "Matthew": { citation: "Matthew 28:18-20", author: "Matthew", authorConfidence: "medium" },
+      "Mark": { citation: "Mark 10:45", author: "Mark", authorConfidence: "medium" },
+      "Luke": { citation: "Luke 19:10", author: "Luke", authorConfidence: "high" },
+      "John": { citation: "John 20:31", author: "John", authorConfidence: "high" },
+      "Acts": { citation: "Acts 1:8", author: "Luke", authorConfidence: "high" },
+      "Romans": { theme: "justification by faith and gospel righteousness", citation: "Romans 3:23-24", author: "Paul", authorConfidence: "high" },
+      "1 Corinthians": { citation: "1 Corinthians 15:3-4", author: "Paul", authorConfidence: "high" },
+      "Galatians": { citation: "Galatians 2:20", author: "Paul", authorConfidence: "high" },
+      "Ephesians": { citation: "Ephesians 2:8-9", author: "Paul", authorConfidence: "high" },
+      "Philippians": { citation: "Philippians 1:6", author: "Paul", authorConfidence: "high" },
+      "Colossians": { citation: "Colossians 1:16-17", author: "Paul", authorConfidence: "high" },
+      "Hebrews": { citation: "Hebrews 1:1-2", author: "Traditionally Pauline in some history; formally anonymous", authorConfidence: "low" },
+      "James": { citation: "James 1:22", author: "James", authorConfidence: "medium" },
+      "1 Peter": { citation: "1 Peter 1:3", author: "Peter", authorConfidence: "high" },
+      "1 John": { citation: "1 John 4:10", author: "John", authorConfidence: "medium" },
+      "Revelation": { theme: "Christ's final victory and faithful endurance", citation: "Revelation 21:4", author: "John", authorConfidence: "medium" }
+    };
+
+    const DEFAULT_THEME_BY_GENRE = {
+      pentateuch: "God's covenant, holiness, and redemptive foundation",
+      historyOT: "God's covenant faithfulness through historical rise and decline",
+      wisdom: "fear of the Lord, worship, and wise living",
+      majorProphets: "judgment and restoration under God's sovereign word",
+      minorProphets: "covenant warning, repentance, and hope",
+      gospels: "the person and work of Jesus Christ",
+      historyNT: "gospel expansion by the Spirit through the church",
+      pauline: "gospel doctrine and church formation in Christ",
+      generalEpistles: "mature faith, perseverance, and obedience",
+      apocalyptic: "final judgment, hope, and Christ's victory"
+    };
+
+    const DEFAULT_PURPOSE_BY_GENRE = {
+      pentateuch: "to establish covenant identity and theological foundations",
+      historyOT: "to interpret Israel's history through covenant faithfulness and failure",
+      wisdom: "to train God's people in godly affections and wise conduct",
+      majorProphets: "to call for covenant repentance and promise future restoration",
+      minorProphets: "to confront sin and renew hope in God's promises",
+      gospels: "to present Jesus as Savior, King, and fulfillment of Scripture",
+      historyNT: "to show the church's mission under Christ's authority",
+      pauline: "to clarify gospel doctrine and shape healthy churches",
+      generalEpistles: "to strengthen practical holiness and perseverance",
+      apocalyptic: "to comfort believers with Christ's final triumph"
+    };
+
+    const state = {
+      book: "Genesis",
+      startLevel: "beginner",
+      schemaMode: "mixed",
+      total: 10,
+      index: 0,
+      score: 0,
+      asked: [],
+      startedAt: 0,
+      current: null,
+      answered: false,
+      skill: 0.2,
+      level: "beginner",
+      results: []
+    };
+
+    const els = {
+      bookSelect: document.getElementById("bookSelect"),
+      startLevel: document.getElementById("startLevel"),
+      schemaMode: document.getElementById("schemaMode"),
+      startSession: document.getElementById("startSession"),
+      clearProgress: document.getElementById("clearProgress"),
+      setupStatus: document.getElementById("setupStatus"),
+      quizCard: document.getElementById("quizCard"),
+      reportCard: document.getElementById("reportCard"),
+      qNum: document.getElementById("qNum"),
+      adaptiveLevel: document.getElementById("adaptiveLevel"),
+      bookTag: document.getElementById("bookTag"),
+      scoreTag: document.getElementById("scoreTag"),
+      typeTag: document.getElementById("typeTag"),
+      schemaTag: document.getElementById("schemaTag"),
+      citationTag: document.getElementById("citationTag"),
+      questionText: document.getElementById("questionText"),
+      optionsBox: document.getElementById("optionsBox"),
+      feedbackBox: document.getElementById("feedbackBox"),
+      answerVerdict: document.getElementById("answerVerdict"),
+      explainText: document.getElementById("explainText"),
+      reformedText: document.getElementById("reformedText"),
+      devotionalText: document.getElementById("devotionalText"),
+      scaffoldLine: document.getElementById("scaffoldLine"),
+      nextQuestion: document.getElementById("nextQuestion"),
+      quizStatus: document.getElementById("quizStatus"),
+      reportText: document.getElementById("reportText"),
+      tipsList: document.getElementById("tipsList"),
+      restartBtn: document.getElementById("restartBtn")
+    };
+
+    function init() {
+      BOOKS_66.forEach((b) => {
+        const opt = document.createElement("option");
+        opt.value = b;
+        opt.textContent = b;
+        els.bookSelect.appendChild(opt);
+      });
+    }
+
+    function setSetupStatus(text, cls = "") {
+      els.setupStatus.className = "muted " + cls;
+      els.setupStatus.textContent = text;
+    }
+
+    function levelFromSkill(skill) {
+      if (skill < 0.4) return "beginner";
+      if (skill < 0.72) return "intermediate";
+      return "advanced";
+    }
+
+    function clamp(n, min, max) {
+      return Math.max(min, Math.min(max, n));
+    }
+
+    function startSkill(level) {
+      if (level === "beginner") return 0.2;
+      if (level === "intermediate") return 0.52;
+      return 0.82;
+    }
+
+    function schemaLabel(mode) {
+      if (mode === "build") return "Build the Book";
+      if (mode === "arc") return "Narrative Arc";
+      if (mode === "theme") return "Doctrine/Theme";
+      return "Mixed";
+    }
+
+    function pickQuestionType(index) {
+      return QUESTION_TYPES[index % QUESTION_TYPES.length];
+    }
+
+    function pickSchemaModel() {
+      if (state.schemaMode !== "mixed") return state.schemaMode;
+      return state.index % 3 === 0 ? "build" : state.index % 3 === 1 ? "arc" : "theme";
+    }
+
+    function randomOf(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function shuffled(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const t = copy[i];
+        copy[i] = copy[j];
+        copy[j] = t;
+      }
+      return copy;
+    }
+
+    function unique(arr) {
+      return [...new Set(arr)];
+    }
+
+    function genreOf(book) {
+      const entry = Object.entries(GENRE_GROUPS).find(([, list]) => list.includes(book));
+      return entry ? entry[0] : "historyOT";
+    }
+
+    function testamentOf(book) {
+      return BOOKS_66.indexOf(book) < OT_COUNT ? "Old Testament" : "New Testament";
+    }
+
+    function defaultAuthorByGenre(genre) {
+      if (genre === "pentateuch") return { name: "Moses", confidence: "high" };
+      if (genre === "historyOT") return { name: "Prophetic/historical compilers", confidence: "low" };
+      if (genre === "wisdom") return { name: "Wisdom poets and sages (David/Solomon/others)", confidence: "medium" };
+      if (genre === "majorProphets" || genre === "minorProphets") return { name: "Prophets associated with the book title", confidence: "medium" };
+      if (genre === "gospels") return { name: "Apostolic or apostolic-circle witness", confidence: "medium" };
+      if (genre === "historyNT") return { name: "Luke", confidence: "high" };
+      if (genre === "pauline") return { name: "Paul", confidence: "high" };
+      if (genre === "generalEpistles") return { name: "Apostolic/general church leaders", confidence: "medium" };
+      return { name: "John", confidence: "medium" };
+    }
+
+    function profileFor(book) {
+      const genre = genreOf(book);
+      const testament = testamentOf(book);
+      const idx = BOOKS_66.indexOf(book);
+      const prev = idx > 0 ? BOOKS_66[idx - 1] : null;
+      const next = idx < BOOKS_66.length - 1 ? BOOKS_66[idx + 1] : null;
+      const authorDefault = defaultAuthorByGenre(genre);
+      const override = BOOK_OVERRIDES[book] || {};
+      return {
+        book: book,
+        genre: genre,
+        testament: testament,
+        theme: override.theme || DEFAULT_THEME_BY_GENRE[genre],
+        purpose: override.purpose || DEFAULT_PURPOSE_BY_GENRE[genre],
+        citation: override.citation || (book + " 1:1"),
+        author: override.author || authorDefault.name,
+        authorConfidence: override.authorConfidence || authorDefault.confidence,
+        prevBook: prev,
+        nextBook: next,
+        index: idx
+      };
+    }
+
+    function distractorBooks(book, count) {
+      const pool = BOOKS_66.filter((b) => b !== book);
+      return shuffled(pool).slice(0, count);
+    }
+
+    function optionSet(correct, distractors, fillers = []) {
+      const pool = unique(distractors.filter((d) => d && d !== correct));
+      for (const f of fillers) {
+        if (pool.length >= 3) break;
+        if (f && f !== correct && !pool.includes(f)) pool.push(f);
+      }
+      const genericFillers = [
+        "A different canonical emphasis than the selected book",
+        "A summary that ignores immediate and whole-book context",
+        "A conclusion that does not fit the book's main theological burden"
+      ];
+      for (const g of genericFillers) {
+        if (pool.length >= 3) break;
+        if (!pool.includes(g) && g !== correct) pool.push(g);
+      }
+      const opts = shuffled([correct, ...pool.slice(0, 3)]);
+      return { options: opts, answerIndex: opts.indexOf(correct) };
+    }
+
+    function typeFriendly(type) {
+      if (type === "fact-recall") return "fact-recall";
+      if (type === "context-meaning") return "context-meaning";
+      if (type === "timeline-order") return "timeline-order";
+      return "theme-cross-reference";
+    }
+
+    function schemaFor(profile, schemaMode) {
+      if (schemaMode === "build") {
+        return {
+          model: "Build the Book",
+          nodes: [profile.book, profile.genre, profile.purpose],
+          connections: [profile.book + " is read as " + profile.genre, "Genre shapes purpose: " + profile.purpose]
+        };
+      }
+      if (schemaMode === "arc") {
+        return {
+          model: "Narrative Arc",
+          nodes: ["Covenant context", profile.book, "Christ-centered fulfillment"],
+          connections: ["Read " + profile.book + " inside covenant history", "Arc points ultimately to Christ's work"]
+        };
+      }
+      return {
+        model: "Doctrine/Theme Map",
+        nodes: [profile.book, profile.theme, "Church discipleship"],
+        connections: ["Theme drawn from " + profile.book, "Theme applied to life and church practice"]
+      };
+    }
+
+    function scaffoldFor(profile, type) {
+      return {
+        observationHint: "Read " + profile.citation + " and note repeated words or emphases before choosing.",
+        interpretationHint: "Ask how " + profile.genre + " literature guides interpretation in " + profile.book + ".",
+        applicationPrompt: "How does this truth call you to trust, repent, or obey Christ today?",
+        bridgeQuestion: type === "timeline-order"
+          ? "How does this book's place in the canon clarify its theological role?"
+          : "Which nearby passage in " + profile.book + " would deepen this answer?"
+      };
+    }
+
+    function consensusFor(profile) {
+      return "A Reformed reading emphasizes God's sovereignty, covenant faithfulness, and grace in Christ while honoring the original context of " + profile.book + ".";
+    }
+
+    function devotionalFor(profile) {
+      return "Receive this text not merely as information, but as God's living word calling you to faith, worship, and steady obedience.";
+    }
+
+    function buildFactQuestion(profile, schemaMode) {
+      const modes = ["testament", "genre", "author", "citation"];
+      if (profile.authorConfidence === "low") {
+        const i = modes.indexOf("author");
+        if (i >= 0) modes.splice(i, 1);
+      }
+      const chosen = randomOf(modes);
+      let question = "";
+      let correct = "";
+      let distractors = [];
+
+      if (chosen === "testament") {
+        question = "Which testament contains the book of " + profile.book + "?";
+        correct = profile.testament;
+        distractors = [profile.testament === "Old Testament" ? "New Testament" : "Old Testament", "Apocrypha", "Intertestamental Writings"];
+      } else if (chosen === "genre") {
+        question = "What literary category best fits " + profile.book + "?";
+        const labels = {
+          pentateuch: "Pentateuch/Law",
+          historyOT: "Old Testament History",
+          wisdom: "Wisdom/Poetry",
+          majorProphets: "Major Prophets",
+          minorProphets: "Minor Prophets",
+          gospels: "Gospel",
+          historyNT: "New Testament History",
+          pauline: "Pauline Epistle",
+          generalEpistles: "General Epistle",
+          apocalyptic: "Apocalyptic"
+        };
+        correct = labels[profile.genre];
+        distractors = shuffled(Object.values(labels).filter((x) => x !== correct)).slice(0, 3);
+      } else if (chosen === "author") {
+        question = "Which traditional attribution best matches " + profile.book + "?";
+        correct = profile.author;
+        const authorPool = unique(BOOKS_66.map((b) => profileFor(b).author)).filter((a) => a !== correct);
+        distractors = shuffled(authorPool).slice(0, 3);
+      } else {
+        question = "Which reference is a key verse commonly used when introducing " + profile.book + "?";
+        correct = profile.citation;
+        distractors = distractorBooks(profile.book, 3).map((b) => profileFor(b).citation);
+      }
+
+      const opt = optionSet(correct, distractors);
+      return {
+        question: question,
+        options: opt.options,
+        answerIndex: opt.answerIndex,
+        questionType: "fact-recall",
+        difficulty: state.level,
+        citation: profile.citation,
+        explanation: profile.book + " is best identified this way from canonical placement and basic introductory context.",
+        reformedConsensus: consensusFor(profile),
+        devotionalTakeaway: devotionalFor(profile),
+        scaffold: scaffoldFor(profile, "fact-recall"),
+        schema: schemaFor(profile, schemaMode),
+        signature: "fact|" + chosen + "|" + profile.book + "|" + correct
+      };
+    }
+
+    function buildContextQuestion(profile, schemaMode) {
+      const question = "Which summary best reflects the central purpose of " + profile.book + "?";
+      const correct = profile.purpose;
+      const sameTestament = BOOKS_66.filter((b) => testamentOf(b) === profile.testament && b !== profile.book);
+      const distractors = shuffled(sameTestament).slice(0, 3).map((b) => profileFor(b).purpose);
+      const opt = optionSet(correct, distractors);
+      return {
+        question: question,
+        options: opt.options,
+        answerIndex: opt.answerIndex,
+        questionType: "context-meaning",
+        difficulty: state.level,
+        citation: profile.citation,
+        explanation: "Purpose statements should fit the whole book's theological movement, not isolated verses.",
+        reformedConsensus: consensusFor(profile),
+        devotionalTakeaway: "Interpretation grows stronger when you hold immediate context and whole-book purpose together.",
+        scaffold: scaffoldFor(profile, "context-meaning"),
+        schema: schemaFor(profile, schemaMode),
+        signature: "context|" + profile.book + "|" + correct
+      };
+    }
+
+    function buildTimelineQuestion(profile, schemaMode) {
+      const direction = Math.random() > 0.5 ? "after" : "before";
+      let question;
+      let correct;
+      if (direction === "after" && profile.nextBook) {
+        question = "In canonical order, which book comes immediately after " + profile.book + "?";
+        correct = profile.nextBook;
+      } else if (profile.prevBook) {
+        question = "In canonical order, which book comes immediately before " + profile.book + "?";
+        correct = profile.prevBook;
+      } else {
+        question = "Which statement about " + profile.book + " is correct in canonical order?";
+        correct = profile.book + " is the opening book of Scripture.";
+      }
+
+      let distractors;
+      if (correct.includes(" is ")) {
+        distractors = [
+          profile.book + " appears only in the New Testament.",
+          profile.book + " closes the Old Testament canon.",
+          profile.book + " is one of Paul's prison epistles."
+        ];
+      } else {
+        distractors = distractorBooks(correct, 3);
+      }
+      const opt = optionSet(correct, distractors);
+      return {
+        question: question,
+        options: opt.options,
+        answerIndex: opt.answerIndex,
+        questionType: "timeline-order",
+        difficulty: state.level,
+        citation: profile.citation,
+        explanation: "Canonical order helps you locate theological development and literary context.",
+        reformedConsensus: "Reformed study often honors both redemptive-historical flow and canonical form when teaching doctrine.",
+        devotionalTakeaway: "Seeing where a book sits in Scripture can help you see how God's promises unfold across time.",
+        scaffold: scaffoldFor(profile, "timeline-order"),
+        schema: schemaFor(profile, schemaMode),
+        signature: "time|" + profile.book + "|" + direction + "|" + correct
+      };
+    }
+
+    function buildThemeQuestion(profile, schemaMode) {
+      const question = "Which theme most faithfully aligns with " + profile.book + " in a Reformed, context-sensitive reading?";
+      const correct = profile.theme;
+      const distractors = shuffled(BOOKS_66.filter((b) => b !== profile.book)).slice(0, 3).map((b) => profileFor(b).theme);
+      const opt = optionSet(correct, distractors);
+      return {
+        question: question,
+        options: opt.options,
+        answerIndex: opt.answerIndex,
+        questionType: "theme-cross-reference",
+        difficulty: state.level,
+        citation: profile.citation,
+        explanation: "The strongest theme is the one that repeatedly surfaces across the structure and message of the book.",
+        reformedConsensus: "Historic Reformed theology seeks text-driven doctrine, reading each book within the unity of Scripture centered on Christ.",
+        devotionalTakeaway: "Doctrinal clarity should move the heart toward gratitude, humility, and faithful practice.",
+        scaffold: scaffoldFor(profile, "theme-cross-reference"),
+        schema: schemaFor(profile, schemaMode),
+        signature: "theme|" + profile.book + "|" + correct
+      };
+    }
+
+    function generateLocalQuestion() {
+      const profile = profileFor(state.book);
+      const type = pickQuestionType(state.index);
+      const schemaMode = pickSchemaModel();
+      if (type === "fact-recall") return buildFactQuestion(profile, schemaMode);
+      if (type === "context-meaning") return buildContextQuestion(profile, schemaMode);
+      if (type === "timeline-order") return buildTimelineQuestion(profile, schemaMode);
+      return buildThemeQuestion(profile, schemaMode);
+    }
+
+    function freshQuestion() {
+      for (let i = 0; i < 30; i++) {
+        const q = generateLocalQuestion();
+        if (!state.asked.includes(q.signature)) return q;
+      }
+      return generateLocalQuestion();
+    }
+
+    function renderQuestion(q) {
+      state.current = q;
+      state.answered = false;
+      els.feedbackBox.classList.remove("show");
+      els.quizStatus.textContent = "";
+      els.qNum.textContent = String(state.index + 1);
+      els.adaptiveLevel.textContent = state.level[0].toUpperCase() + state.level.slice(1);
+      els.bookTag.textContent = state.book;
+      els.scoreTag.textContent = String(state.score);
+      els.typeTag.textContent = q.questionType;
+      els.schemaTag.textContent = q?.schema?.model ? q.schema.model : schemaLabel(state.schemaMode);
+      els.citationTag.textContent = q.citation;
+      els.questionText.textContent = q.question;
+
+      els.optionsBox.innerHTML = "";
+      q.options.forEach((opt, idx) => {
+        const b = document.createElement("button");
+        b.className = "option";
+        b.type = "button";
+        b.textContent = String.fromCharCode(65 + idx) + ". " + opt;
+        b.addEventListener("click", () => handleAnswer(idx));
+        els.optionsBox.appendChild(b);
+      });
+    }
+
+    function disableOptions() {
+      [...els.optionsBox.querySelectorAll("button")].forEach((b) => { b.disabled = true; });
+    }
+
+    function getTips(summary) {
+      const tips = [];
+      if (summary.accuracy < 75) tips.push("Read each option twice and locate key theological words before selecting.");
+      if (summary.accuracy < 88) tips.push("Use the scaffold rhythm: observe the verse, interpret context, then apply devotionally.");
+      if (summary.avgSecPerQ > 42) tips.push("Practice one book for shorter daily sessions to strengthen retrieval speed.");
+      if (summary.missedType) tips.push("Review " + summary.missedType + " questions by mapping one verse to one doctrine each day.");
+      tips.push("Pray briefly before study and ask for illumination, then review errors with the cited ESV text open.");
+      return tips.slice(0, 4);
+    }
+
+    function concise(text, maxWords = 18) {
+      const raw = String(text || "").trim();
+      if (!raw) return "";
+      const words = raw.split(/\s+/);
+      if (words.length <= maxWords) return raw;
+      return words.slice(0, maxWords).join(" ") + "...";
+    }
+
+    function endSession() {
+      const total = state.results.length || 1;
+      const correct = state.results.filter((r) => r.correct).length;
+      const accuracy = Math.round((correct / total) * 100);
+      const durationSec = Math.max(1, Math.round((Date.now() - state.startedAt) / 1000));
+      const avgSecPerQ = Math.round(durationSec / total);
+
+      const typeMisses = {};
+      state.results.forEach((r) => {
+        if (!r.correct) {
+          typeMisses[r.type] = (typeMisses[r.type] || 0) + 1;
+        }
+      });
+      let missedType = "";
+      let topMiss = 0;
+      Object.entries(typeMisses).forEach(([k, v]) => {
+        if (v > topMiss) {
+          topMiss = v;
+          missedType = k;
+        }
+      });
+
+      const summary = { accuracy, durationSec, avgSecPerQ, missedType };
+      const tips = getTips(summary);
+      els.tipsList.innerHTML = "";
+      tips.forEach((t) => {
+        const li = document.createElement("li");
+        li.textContent = t;
+        els.tipsList.appendChild(li);
+      });
+
+      els.reportText.innerHTML =
+        "<p><strong>Book:</strong> " + state.book + "</p>" +
+        "<p><strong>Score:</strong> " + state.score + " / " + state.total + "</p>" +
+        "<p><strong>Accuracy:</strong> " + accuracy + "%</p>" +
+        "<p><strong>Time:</strong> " + durationSec + "s total (" + avgSecPerQ + "s per question)</p>" +
+        "<p><strong>Adaptive End Level:</strong> " + (state.level[0].toUpperCase() + state.level.slice(1)) + "</p>" +
+        "<p><strong>Schema Coverage:</strong> Build the Book, Narrative Arc, Doctrine/Theme Map</p>";
+
+      els.quizCard.classList.add("hidden");
+      els.reportCard.classList.remove("hidden");
+      setSetupStatus("Session complete. Review the report and begin a new session when ready.");
+    }
+
+    function showFeedback(correct, chosenIdx) {
+      const q = state.current;
+      const optionNodes = [...els.optionsBox.querySelectorAll("button")];
+      optionNodes.forEach((btn, idx) => {
+        if (idx === q.answerIndex) btn.classList.add("correct");
+        if (idx === chosenIdx && idx !== q.answerIndex) btn.classList.add("wrong");
+      });
+
+      const verdict = correct
+        ? "<strong class='good'>Correct.</strong> Well done."
+        : "<strong class='bad'>Not quite.</strong> Keep going with humility and focus.";
+
+      els.answerVerdict.innerHTML = verdict;
+      els.explainText.textContent = concise(q.explanation, 16);
+      els.reformedText.textContent = concise(q.reformedConsensus, 17);
+      els.devotionalText.textContent = concise(q.devotionalTakeaway, 16);
+      const oneLineScaffold = [
+        q?.scaffold?.observationHint,
+        q?.scaffold?.interpretationHint,
+        q?.scaffold?.applicationPrompt,
+        q?.scaffold?.bridgeQuestion
+      ].filter(Boolean).join(" ");
+      els.scaffoldLine.textContent = concise(oneLineScaffold, 18);
+      els.feedbackBox.classList.add("show");
+    }
+
+    function adaptDifficulty(correct) {
+      state.skill = clamp(state.skill + (correct ? 0.08 : -0.07), 0, 1);
+      state.level = levelFromSkill(state.skill);
+    }
+
+    function handleAnswer(idx) {
+      if (state.answered || !state.current) return;
+      state.answered = true;
+      disableOptions();
+      const correct = idx === state.current.answerIndex;
+      if (correct) state.score += 1;
+      adaptDifficulty(correct);
+      state.results.push({ correct: correct, type: state.current.questionType });
+      state.asked.push(state.current.signature || (state.current.question || "").slice(0, 120));
+      showFeedback(correct, idx);
+    }
+
+    async function nextQuestion() {
+      if (state.index >= state.total) {
+        endSession();
+        return;
+      }
+
+      els.quizStatus.innerHTML = "<span class='loader'></span>Generating question...";
+      els.nextQuestion.disabled = true;
+      try {
+        await new Promise((resolve) => setTimeout(resolve, 140));
+        const q = freshQuestion();
+        renderQuestion(q);
+      } catch (err) {
+        els.quizStatus.textContent = "Could not load question: " + err.message;
+      } finally {
+        els.nextQuestion.disabled = false;
+      }
+    }
+
+    function resetSessionState() {
+      state.index = 0;
+      state.score = 0;
+      state.asked = [];
+      state.current = null;
+      state.answered = false;
+      state.startedAt = Date.now();
+      state.results = [];
+      state.skill = startSkill(state.startLevel);
+      state.level = levelFromSkill(state.skill);
+      els.reportCard.classList.add("hidden");
+      els.quizCard.classList.remove("hidden");
+    }
+
+    async function startSession() {
+      state.book = els.bookSelect.value;
+      state.startLevel = els.startLevel.value;
+      state.schemaMode = els.schemaMode.value;
+
+      resetSessionState();
+      setSetupStatus("Session running (free local hybrid mode)...");
+      await nextQuestion();
+    }
+
+    els.startSession.addEventListener("click", startSession);
+    els.nextQuestion.addEventListener("click", async () => {
+      if (!state.answered) {
+        els.quizStatus.textContent = "Select an answer before moving on.";
+        return;
+      }
+      state.index += 1;
+      await nextQuestion();
+    });
+    els.restartBtn.addEventListener("click", () => {
+      els.reportCard.classList.add("hidden");
+      setSetupStatus("Ready for another session.");
+    });
+    els.clearProgress.addEventListener("click", () => {
+      els.reportCard.classList.add("hidden");
+      els.quizCard.classList.add("hidden");
+      setSetupStatus("Cleared local session state.");
+    });
+
+    init();
+  </script>
+</body>
+</html>
